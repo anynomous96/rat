@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      body {
+        overflow: hidden;
+        background-color: #815af0;
+      }
+      h3 {
+        font-family: monospace;
+        color: #fff;
+      }
+      #container {
+        margin: auto;
+        max-width: 56em;
+        height: 100vh;
+        display: flex;
+        gap: 1em;
+        justify-content: space-evenly;
+        align-items: center;
+        padding: 0 1em;
+      }
+      .img-container {
+        width: calc(100% / 5);
+        height: 80%;
+        position: relative;
+        border-radius: 2em;
+        overflow: hidden;
+        background-position: center;
+        background-size: cover;
+        transition: width 0.5s, transform 0.25s, box-shadow 0.25s;
+        cursor: pointer;
+        user-select: none;
+        h3 {
+          text-overflow: ellipsis;
+          overflow: hidden;
+          text-wrap: nowrap;
+          position: absolute;
+          bottom: 1em;
+          text-indent: 1em;
+          opacity: 0;
+          transition: opacity 1s;
+        }
+        &.active {
+          width: 200%;
+          transform: scale(1) !important;
+          box-shadow: 0 0 1.1em #202030 !important;
+          h3 {
+            opacity: 1;
+          }
+        }
+        &:hover {
+          transform: scale(1.02);
+          box-shadow: 0 0 1em #555;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="container">
+      <div
+        class="img-container active"
+        style="
+          background-image: url('https://cdn.wallpapersafari.com/3/83/91SEBv.jpg');
+        "
+      >
+        <h3>RCB</h3>
+      </div>
+      <div
+        class="img-container"
+        style="
+          background-image: url('https://wallpapers.com/images/featured/mumbai-indians-o5dwxkv78g7z046e.jpg');
+        "
+      >
+        <h3 style="color: black">MI</h3>
+      </div>
+      <div
+        class="img-container"
+        style="
+          background-image: url('https://i.pinimg.com/736x/85/52/f8/8552f811e95b998d9505c43a9828c6d6.jpg');
+        "
+      >
+        <h3 style="color: black">CSK</h3>
+      </div>
+      <div
+        class="img-container"
+        style="
+          background-image: url('https://logowik.com/content/uploads/images/kolkata-knight-riders6292.jpg');
+        "
+      >
+        <h3 style="color: black"></h3>
+      </div>
+    </div>
+
+    <script src="main.js"></script>
+    <script>
+      const $container = document.getElementById("container");
+
+      $container.addEventListener("click", (e) => {
+        const clicked = e.target;
+        if (clicked.className.includes("img-container")) {
+          for (const child of $container.children) {
+            child.classList.remove("active");
+            clicked.classList.add("active");
+          }
+        }
+      });
+    </script>
+  </body>
+</html>

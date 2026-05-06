@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>transformer card</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        *{
+    margin: 0%;
+    padding: 0%;
+    box-sizing: border-box;
+}
+html,body{
+    height: 100%;
+    width: 100%;
+}
+#main{
+    height: 100%;
+    width: 100%;
+    background-color: darkgrey;
+    display: flex;
+    align-items: center;
+    justify-content:center ;
+}
+.card{
+    position: absolute;
+    /* top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%); */
+    height: 400px;
+    width: 340px;
+    border: 1px solid rgb(68, 45, 200);
+    border-radius: 20px;
+    overflow: hidden;
+}
+#card1{
+    background-color: brown;
+    z-index: 5;
+}
+#card2{
+   rotate: -8deg;
+   background-color: aquamarine;
+   z-index: 4;
+}
+#card3{
+    z-index: 3;
+   rotate: -16deg;
+   background-color: blue
+}
+#card4{
+    z-index: 2;
+    rotate: -24deg;
+    background-color: rgb(210, 127, 18);
+}
+   
+#card2:hover{
+    z-index: 10;
+
+}
+#card3:hover{
+    z-index: 9;
+}
+#card4:hover{
+    z-index: 8;
+}
+img{
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+}
+    </style>
+</head>
+<body>
+    <div id="main">
+        <div id="card4" class="card">
+            <img src="https://images.unsplash.com/photo-1644419375107-fe8fbc794d7d?q=80&w=1887&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="">
+        </div>
+        <div id="card3" class="card">
+            <img src="https://images.unsplash.com/photo-1635770311293-b09d08a522fc?q=80&w=1964&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="">
+        </div>
+        <div id="card2" class="card">
+            <img src="https://media.istockphoto.com/id/1633854258/photo/beautiful-wooden-steering-wheel-and-and-old-fashioned-small-gauges-and-large-beautiful.jpg?s=2048x2048&w=is&k=20&c=E61bN8gf8gSyvBvgVeQH7hGhWjrCzUYEa9V__lhQcHA=" alt="">
+        </div>
+        <div id="card1" class="card"><img src="https://media.istockphoto.com/id/1789452361/photo/vintage-collector-car-in-a-sunny-beach-parking-lot.jpg?s=2048x2048&w=is&k=20&c=bEDB6E_OyW1h3EPDD4vJwG63DWrNUnJRcxRHxerP0R8=" alt=""></div>
+    </div>
+</body>
+</html>
