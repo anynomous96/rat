@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Events Test - Simple</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        padding: 20px;
+        background: #f0f0f0;
+      }
+      .container {
+        max-width: 600px;
+        margin: 0 auto;
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+      }
+      h1 {
+        color: #333;
+      }
+      .status {
+        background: #d4edda;
+        border: 1px solid #28a745;
+        color: #155724;
+        padding: 15px;
+        border-radius: 4px;
+        margin: 15px 0;
+      }
+      .error {
+        background: #f8d7da;
+        border: 1px solid #f5c6cb;
+        color: #721c24;
+        padding: 15px;
+        border-radius: 4px;
+      }
+      button {
+        background: #007bff;
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 4px;
+        cursor: pointer;
+        margin: 5px;
+        font-size: 14px;
+      }
+      button:hover {
+        background: #0056b3;
+      }
+      code {
+        background: #f4f4f4;
+        padding: 2px 5px;
+        border-radius: 3px;
+      }
+      .console {
+        background: #1e1e1e;
+        color: #00ff00;
+        padding: 10px;
+        border-radius: 4px;
+        font-family: monospace;
+        font-size: 12px;
+        height: 200px;
+        overflow-y: auto;
+        margin: 15px 0;
+      }
+      .log-line {
+        margin: 2px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🔍 Events Test - Simple Version</h1>
+
+      <div class="status">
+        <strong>✓ Status:</strong> Telemetry is ACTIVE and will log all events.
+      </div>
+
+      <h2>Test these interactions:</h2>
+      <button onclick="testClick()">Click Me (sends 'click' event)</button>
+      <button onclick="testManual()">Send Manual Event</button>
+      <button onclick="clearLog()">Clear Console</button>
+
+      <h2>Browser Console (F12):</h2>
+      <div class="console" id="console"></div>
+
+      <h2>What's tracked:</h2>
+      <ul>
+        <li>✓ Page load → <code>page_load</code></li>
+        <li>✓ Every click → <code>click</code> (with x,y)</li>
+        <li>✓ Page scroll → <code>scroll</code></li>
+        <li>✓ Keyboard → <code>keydown</code> (key code only)</li>
+        <li>✓ Page exit → <code>page_exit</code></li>
+        <li>✓ Telemetry init → <code>telemetry_init</code></li>
+      </ul>
+
+      <h2>View collected data:</h2>
+      <ul>
+        <li>
+          <a href="/admin/events">📊 View Events (admin)</a> - Login:
+          admin/password
+        </li>
+        <li><a href="/admin/visitors">👥 View Visitors (admin)</a></li>
+        <li><a href="/api/test">🔗 Test API</a></li>
+      </ul>
+
+      <h2>Server terminal should show:</h2>
+      <code>[TRACK] saved { id: ..., type: 'click', ip: ..., ts: ... }</code>
+    </div>
+
+    <!-- Load simple telemetry -->
+    <script src="/telemetry-simple.js"></script>
+
+    <script>
+      // Log console output to page
+      const oldLog = console.log;
+      const logDiv = document.getElementById("console");
+      console.log = function (...args) {
+        oldLog.apply(console, args);
+        const line = document.createElement("div");
+        line.className = "log-line";
+        line.textContent = args
+          .map((a) => (typeof a === "string" ? a : JSON.stringify(a)))
+          .join(" ");
+        logDiv.appendChild(line);
+        logDiv.scrollTop = logDiv.scrollHeight;
+      };
+
+      function testClick() {
+        console.log("[TEST] Manual click event");
+        // Event listener will trigger automatically
+      }
+
+      function testManual() {
+        fetch("/track", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            sessionId: "manual-test",
+            eventType: "test_manual",
+            timestamp: new Date().toISOString(),
+            url: location.href,
+          }),
+        })
+          .then((r) =>
+            console.log("[TEST] Manual event sent, response:", r.status)
+          )
+          .catch((e) => console.error("[TEST] Manual event failed:", e));
+      }
+
+      function clearLog() {
+        logDiv.innerHTML = "";
+      }
+    </script>
+  </body>
+</html>

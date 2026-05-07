@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS // SECURE AUTH</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- PERFORMANCE & THEME SETUP --- */
+        :root {
+            --bg-deep: #050505;
+            --glass-bg: rgba(20, 20, 20, 0.7);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --primary: #ffffff; 
+            --accent-error: #ff3333;
+            --accent-success: #00ff66;
+            --scanner-size: 80px;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden; /* Prevent scrolling */
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+        }
+
+        /* --- BACKGROUND MESH (CSS Only - No Canvas Lag) --- */
+        .grid-bg {
+            position: absolute;
+            inset: -50%;
+            width: 200%;
+            height: 200%;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            transform: perspective(1000px) rotateX(60deg) translateY(0);
+            animation: grid-move 20s linear infinite;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .vignette {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, transparent 0%, var(--bg-deep) 90%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* --- LOGIN CARD --- */
+        .glass-panel {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 400px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8);
+            transition: transform 0.1s;
+        }
+
+        /* --- INPUTS (No "bad" colors, minimalist) --- */
+        .input-group {
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+        .clean-input {
+            width: 100%;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-color);
+            color: white;
+            padding: 14px 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .clean-input::placeholder {
+            color: rgba(255,255,255,0.3);
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+
+        .clean-input:focus {
+            border-color: rgba(255,255,255,0.5);
+            background: rgba(255,255,255,0.05);
+            /* Removed ugly "active" glow color */
+        }
+
+        /* --- BIOMETRIC SCANNER (The Core Feature) --- */
+        .scanner-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .fingerprint-btn {
+            width: var(--scanner-size);
+            height: var(--scanner-size);
+            border-radius: 50%;
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .fingerprint-btn.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            filter: grayscale(100%);
+        }
+
+        .fingerprint-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* The SVG Ring Animation */
+        .progress-ring {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0s linear; /* Controlled via JS */
+            stroke: white;
+            stroke-width: 3;
+            stroke-linecap: round;
+        }
+
+        /* Scan Line Effect inside the button */
+        .scan-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: white;
+            top: 0;
+            opacity: 0;
+            box-shadow: 0 0 10px white;
+        }
+
+        .animate-scan {
+            animation: scan-down 1.5s linear infinite;
+            opacity: 1;
+        }
+
+        /* --- LOGO --- */
+        .nexus-symbol {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 30px auto;
+            position: relative;
+        }
+        
+        /* --- ANIMATIONS --- */
+        @keyframes grid-move {
+            0% { transform: perspective(1000px) rotateX(60deg) translateY(0); }
+            100% { transform: perspective(1000px) rotateX(60deg) translateY(40px); }
+        }
+
+        @keyframes scan-down {
+            0% { top: 0%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        .shake-effect {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+            border-color: var(--accent-error) !important;
+        }
+
+        /* --- REDIRECT OVERLAY --- */
+        #redirect-screen {
+            position: fixed;
+            inset: 0;
+            background: black;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+        
+        #redirect-screen.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .loader-bar {
+            width: 300px;
+            height: 2px;
+            background: #333;
+            overflow: hidden;
+            border-radius: 2px;
+            margin-top: 20px;
+        }
+        .loader-fill {
+            height: 100%;
+            background: var(--accent-success);
+            width: 0%;
+            transition: width 2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="grid-bg"></div>
+    <div class="vignette"></div>
+
+    <div class="glass-panel" id="main-card">
+        
+        <div class="nexus-symbol">
+            <svg viewBox="0 0 100 100" fill="none" stroke="white" stroke-width="2">
+                <rect x="25" y="25" width="50" height="50" rx="10" stroke-opacity="0.5"/>
+                <path d="M50 25 V75 M25 50 H75" stroke-opacity="0.8"/>
+                <circle cx="50" cy="50" r="8" fill="white"/>
+                <circle cx="50" cy="50" r="15" stroke="white" stroke-dasharray="4 4" class="animate-[spin_4s_linear_infinite]"/>
+            </svg>
+        </div>
+
+        <div class="text-center mb-8">
+            <h2 class="text-xs font-mono tracking-[0.4em] text-gray-400">SYSTEM AUTHENTICATION</h2>
+        </div>
+
+        <div class="input-group">
+            <input type="text" id="username" class="clean-input" placeholder="User ID" autocomplete="off">
+        </div>
+        
+        <div class="input-group">
+            <input type="password" id="password" class="clean-input" placeholder="Password" autocomplete="off">
+            </div>
+
+        <div class="scanner-container">
+            <div id="status-msg" class="h-4 text-[10px] font-mono tracking-wider text-gray-500 mb-3 uppercase">
+                Complete Fields to Scan
+            </div>
+
+            <div class="fingerprint-btn disabled" id="scan-btn">
+                <svg class="progress-ring">
+                    <circle class="progress-ring__circle" stroke="transparent" stroke-dasharray="239" stroke-dashoffset="239" r="38" cx="40" cy="40"/>
+                </svg>
+                
+                <i class="fa-solid fa-fingerprint text-3xl text-gray-600 transition-colors" id="fp-icon"></i>
+                
+                <div class="scan-line" id="scan-fx"></div>
+            </div>
+            
+            <p class="text-[9px] text-gray-600 mt-4 font-mono">LONG PRESS TO VERIFY</p>
+        </div>
+    </div>
+
+    <div id="redirect-screen">
+        <div class="text-center">
+            <i class="fa-solid fa-unlock text-4xl text-white mb-4 animate-bounce"></i>
+            <h1 class="text-2xl font-bold font-mono text-white tracking-widest">ACCESS GRANTED</h1>
+            <div class="loader-bar">
+                <div class="loader-fill" id="loader-fill"></div>
+            </div>
+            <p class="mt-2 text-xs text-gray-500 font-mono">Initializing Protocol...</p>
+        </div>
+    </div>
+
+    <script>
+        // --- LOGIC CONFIG ---
+        const USER_CORRECT = "admin";
+        const PASS_CORRECT = "1234";
+        const HOLD_TIME_MS = 2000; // 2 Seconds Long Hold
+
+        // --- DOM ELEMENTS ---
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const scanBtn = document.getElementById('scan-btn');
+        const fpIcon = document.getElementById('fp-icon');
+        const statusMsg = document.getElementById('status-msg');
+        const scanFx = document.getElementById('scan-fx');
+        const circle = document.querySelector('.progress-ring__circle');
+        const mainCard = document.getElementById('main-card');
+        const redirectScreen = document.getElementById('redirect-screen');
+        const loaderFill = document.getElementById('loader-fill');
+
+        // Circle Math (r=38) -> C ≈ 238.7
+        const circumference = 2 * Math.PI * 38;
+        circle.style.strokeDasharray = `${circumference} ${circumference}`;
+        circle.style.strokeDashoffset = circumference;
+
+        let isReady = false;
+        let animationFrame;
+        let startTime;
+        let isHolding = false;
+
+        // 1. Check Inputs
+        function checkFields() {
+            if(usernameInput.value.length > 0 && passwordInput.value.length > 0) {
+                isReady = true;
+                scanBtn.classList.remove('disabled');
+                fpIcon.classList.remove('text-gray-600');
+                fpIcon.classList.add('text-white');
+                statusMsg.innerText = "Ready to Scan";
+                statusMsg.style.color = "white";
+            } else {
+                isReady = false;
+                scanBtn.classList.add('disabled');
+                fpIcon.classList.add('text-gray-600');
+                fpIcon.classList.remove('text-white');
+                statusMsg.innerText = "Complete Fields to Scan";
+                statusMsg.style.color = "gray";
+            }
+        }
+
+        usernameInput.addEventListener('input', checkFields);
+        passwordInput.addEventListener('input', checkFields);
+
+        // 2. Start Hold
+        const startScan = (e) => {
+            if(!isReady) return;
+            e.preventDefault(); // Prevent text selection/mobile scroll
+
+            isHolding = true;
+            startTime = Date.now();
+            
+            // Visuals
+            circle.setAttribute('stroke', 'white');
+            scanFx.classList.add('animate-scan');
+            statusMsg.innerText = "Verifying...";
+            
+            // Animation Loop
+            const animate = () => {
+                if(!isHolding) return;
+                
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / HOLD_TIME_MS, 1);
+                const offset = circumference - (progress * circumference);
+                
+                circle.style.strokeDashoffset = offset;
+
+                if(progress < 1) {
+                    animationFrame = requestAnimationFrame(animate);
+                } else {
+                    validate();
+                }
+            };
+            
+            animationFrame = requestAnimationFrame(animate);
+        };
+
+        // 3. Stop Hold (User released too early)
+        const stopScan = () => {
+            if(!isHolding) return;
+            isHolding = false;
+            cancelAnimationFrame(animationFrame);
+            
+            // Reset Visuals immediately
+            circle.style.strokeDashoffset = circumference;
+            scanFx.classList.remove('animate-scan');
+            
+            if(statusMsg.innerText === "Verifying...") {
+                statusMsg.innerText = "Scan Interrupted";
+                statusMsg.style.color = "gray";
+                setTimeout(() => { if(isReady) statusMsg.innerText = "Ready to Scan"; }, 1000);
+            }
+        };
+
+        // 4. Validate Credentials (triggered after full hold)
+        function validate() {
+            isHolding = false;
+            scanFx.classList.remove('animate-scan');
+
+            if(usernameInput.value === USER_CORRECT && passwordInput.value === PASS_CORRECT) {
+                // SUCCESS
+                circle.setAttribute('stroke', '#00ff66'); // Green Ring
+                fpIcon.classList.remove('fa-fingerprint');
+                fpIcon.classList.add('fa-check');
+                fpIcon.style.color = "#00ff66";
+                statusMsg.innerText = "Identity Confirmed";
+                statusMsg.style.color = "#00ff66";
+                
+                // Hide inputs for clean look
+                usernameInput.style.opacity = '0';
+                passwordInput.style.opacity = '0';
+
+                // Trigger Redirect
+                setTimeout(() => {
+                    redirectScreen.classList.add('active');
+                    setTimeout(() => { loaderFill.style.width = "100%"; }, 100);
+                }, 800);
+
+            } else {
+                // REJECT
+                circle.setAttribute('stroke', '#ff3333'); // Red Ring
+                fpIcon.style.color = "#ff3333";
+                statusMsg.innerText = "Access Denied";
+                statusMsg.style.color = "#ff3333";
+                
+                // Shake Card
+                mainCard.classList.add('shake-effect');
+                
+                // Reset State
+                setTimeout(() => {
+                    mainCard.classList.remove('shake-effect');
+                    circle.style.strokeDashoffset = circumference;
+                    circle.setAttribute('stroke', 'white');
+                    fpIcon.style.color = "white";
+                    statusMsg.innerText = "Ready to Scan";
+                    statusMsg.style.color = "white";
+                }, 1200);
+            }
+        }
+
+        // --- EVENT LISTENERS (Mouse & Touch) ---
+        scanBtn.addEventListener('mousedown', startScan);
+        scanBtn.addEventListener('touchstart', startScan);
+
+        window.addEventListener('mouseup', stopScan);
+        window.addEventListener('touchend', stopScan);
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,998 @@
+Perfect! Let me create the improved version with all your requirements. I'll make it smooth, effective, and cool! 🚀
+Action: file_editor create /app/nexus-admin-panel-improved.html --file-text "<!DOCTYPE html>
+<html lang=\"en\">
+<head>
+    <meta charset=\"UTF-8\">
+    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">
+    <title>NEXUS // Admin Portal</title>
+    <script src=\"https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4\"></script>
+    <link href=\"https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap\" rel=\"stylesheet\">
+    <link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css\">
+    <script src=\"https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js\"></script>
+    <script src=\"https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js\"></script>
+    <style>
+        :root {
+            --neon-cyan: #00f5ff;
+            --neon-purple: #bf00ff;
+            --neon-green: #00ff88;
+            --neon-pink: #ff00aa;
+            --neon-orange: #ff6b00;
+            --neon-red: #ff0055;
+            --dark-bg: #0a0a0f;
+            --dark-card: rgba(10, 10, 20, 0.85);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--dark-bg);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Three.js Canvas */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        /* Overlay Effects */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .grid-overlay {
+            background-image: 
+                linear-gradient(rgba(0, 245, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 245, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        .scanline {
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15) 0px,
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+        }
+
+        /* Main Container */
+        .main-container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Login Card */
+        .login-card {
+            background: var(--dark-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 245, 255, 0.15);
+            border-radius: 24px;
+            padding: 3rem;
+            width: 100%;
+            max-width: 480px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 0 60px rgba(0, 245, 255, 0.1),
+                0 0 100px rgba(191, 0, 255, 0.05),
+                inset 0 0 60px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon-cyan), var(--neon-purple), transparent);
+            animation: borderGlow 3s linear infinite;
+        }
+
+        @keyframes borderGlow {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Error state for card */
+        .login-card.error {
+            animation: shake 0.5s ease, errorGlow 0.5s ease;
+            border-color: var(--neon-red);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-10px); }
+            80% { transform: translateX(10px); }
+        }
+
+        @keyframes errorGlow {
+            0% { box-shadow: 0 0 60px rgba(0, 245, 255, 0.1); }
+            50% { box-shadow: 0 0 80px rgba(255, 0, 85, 0.5), 0 0 120px rgba(255, 0, 85, 0.3); }
+            100% { box-shadow: 0 0 60px rgba(0, 245, 255, 0.1); }
+        }
+
+        /* Corner Decorations */
+        .corner {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--neon-cyan);
+            opacity: 0.6;
+            transition: all 0.3s ease;
+        }
+
+        .login-card.error .corner {
+            border-color: var(--neon-red);
+        }
+
+        .corner-tl { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+        .corner-tr { top: 10px; right: 10px; border-left: none; border-bottom: none; }
+        .corner-bl { bottom: 10px; left: 10px; border-right: none; border-top: none; }
+        .corner-br { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+
+        /* Logo */
+        .logo-container {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1rem;
+            background: linear-gradient(135deg, rgba(0, 245, 255, 0.1), rgba(191, 0, 255, 0.1));
+            border: 2px solid var(--neon-cyan);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(0, 245, 255, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(0, 245, 255, 0.6), 0 0 60px rgba(191, 0, 255, 0.3); }
+        }
+
+        .logo-icon i {
+            font-size: 2rem;
+            color: var(--neon-cyan);
+        }
+
+        .logo-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 4px;
+        }
+
+        .logo-text span {
+            color: var(--neon-cyan);
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: var(--neon-green);
+            margin-bottom: 1.5rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--neon-green);
+            border-radius: 50%;
+            animation: statusPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes statusPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        /* Error Message */
+        .error-message {
+            display: none;
+            text-align: center;
+            padding: 12px;
+            background: rgba(255, 0, 85, 0.1);
+            border: 1px solid rgba(255, 0, 85, 0.3);
+            border-radius: 12px;
+            color: var(--neon-red);
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            animation: fadeInError 0.3s ease;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        @keyframes fadeInError {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(0, 245, 255, 0.5);
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px 16px 16px 50px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.15);
+        }
+
+        .form-input:focus + i {
+            color: var(--neon-cyan);
+        }
+
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Field validation animation */
+        .form-group.invalid .form-input {
+            border-color: var(--neon-red);
+            animation: fieldShake 0.3s ease;
+        }
+
+        .form-group.invalid .input-wrapper i {
+            color: var(--neon-red);
+        }
+
+        @keyframes fieldShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Remember Me */
+        .form-options {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 2rem;
+            font-size: 0.85rem;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .remember-me input {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            background: rgba(0, 0, 0, 0.4);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .remember-me input:checked {
+            background: var(--neon-cyan);
+            border-color: var(--neon-cyan);
+        }
+
+        .remember-me input:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--dark-bg);
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* Biometric Login */
+        .biometric-section {
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        .biometric-btn {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(0, 245, 255, 0.3);
+            border-radius: 50%;
+            color: var(--neon-cyan);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .biometric-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .biometric-btn:not(:disabled):hover {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.4);
+            transform: scale(1.05);
+        }
+
+        .biometric-btn.scanning {
+            animation: scanPulse 1s ease-in-out infinite;
+            border-color: var(--neon-cyan);
+        }
+
+        .biometric-btn.rejected {
+            animation: rejectPulse 0.5s ease;
+            border-color: var(--neon-red);
+        }
+
+        @keyframes scanPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(0, 245, 255, 0.4); }
+            50% { box-shadow: 0 0 0 20px rgba(0, 245, 255, 0); }
+        }
+
+        @keyframes rejectPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 0, 85, 0.4); }
+            50% { box-shadow: 0 0 0 30px rgba(255, 0, 85, 0); transform: scale(1.1); }
+        }
+
+        /* Progress ring for long press */
+        .progress-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-90deg);
+            width: 90px;
+            height: 90px;
+        }
+
+        .progress-ring-circle {
+            stroke: var(--neon-cyan);
+            stroke-width: 3;
+            fill: transparent;
+            stroke-dasharray: 251.2;
+            stroke-dashoffset: 251.2;
+            transition: stroke-dashoffset 1s linear;
+        }
+
+        .biometric-btn.pressing .progress-ring-circle {
+            stroke-dashoffset: 0;
+        }
+
+        .biometric-text {
+            margin-top: 0.75rem;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.5);
+            letter-spacing: 1px;
+        }
+
+        .biometric-hint {
+            margin-top: 0.5rem;
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.3);
+            font-style: italic;
+        }
+
+        /* Footer */
+        .login-footer {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .login-footer a {
+            color: var(--neon-cyan);
+            text-decoration: none;
+        }
+
+        .login-footer a:hover {
+            text-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        /* Success Animation */
+        .success-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 10, 15, 0.98);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 1rem;
+            border-radius: 24px;
+            z-index: 100;
+        }
+
+        .success-overlay.active {
+            display: flex;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--neon-green), var(--neon-cyan));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: successPop 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            position: relative;
+        }
+
+        @keyframes successPop {
+            0% { transform: scale(0) rotate(0deg); }
+            50% { transform: scale(1.3) rotate(180deg); }
+            100% { transform: scale(1) rotate(360deg); }
+        }
+
+        .success-icon::after {
+            content: '';
+            position: absolute;
+            width: 120%;
+            height: 120%;
+            border: 2px solid var(--neon-green);
+            border-radius: 50%;
+            animation: ripple 1s ease-out infinite;
+        }
+
+        @keyframes ripple {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        .success-icon i {
+            font-size: 3rem;
+            color: var(--dark-bg);
+        }
+
+        .success-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--neon-green);
+            letter-spacing: 2px;
+            animation: glowText 1s ease infinite;
+        }
+
+        @keyframes glowText {
+            0%, 100% { text-shadow: 0 0 10px var(--neon-green); }
+            50% { text-shadow: 0 0 20px var(--neon-green), 0 0 30px var(--neon-cyan); }
+        }
+
+        .redirect-text {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.95rem;
+            margin-top: 0.5rem;
+        }
+
+        .loading-bar {
+            width: 200px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .loading-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green));
+            animation: loadingProgress 2s ease-in-out forwards;
+        }
+
+        @keyframes loadingProgress {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .login-card {
+                padding: 2rem;
+            }
+            
+            .logo-text {
+                font-size: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Three.js Background -->
+    <canvas id=\"bg-canvas\"></canvas>
+    
+    <!-- Overlays -->
+    <div class=\"overlay grid-overlay\"></div>
+    <div class=\"overlay scanline\"></div>
+    
+    <!-- Main Container -->
+    <div class=\"main-container\">
+        <div class=\"login-card\" id=\"loginCard\">
+            <!-- Corner Decorations -->
+            <div class=\"corner corner-tl\"></div>
+            <div class=\"corner corner-tr\"></div>
+            <div class=\"corner corner-bl\"></div>
+            <div class=\"corner corner-br\"></div>
+            
+            <!-- Logo -->
+            <div class=\"logo-container\">
+                <div class=\"logo-icon\">
+                    <i class=\"fas fa-shield-halved\"></i>
+                </div>
+                <div class=\"logo-text\">NEXUS // <span>ADMIN</span></div>
+            </div>
+            
+            <!-- Status Badge -->
+            <div style=\"text-align: center;\">
+                <div class=\"status-badge\">
+                    <span class=\"status-dot\"></span>
+                    SECURE CONNECTION ESTABLISHED
+                </div>
+            </div>
+
+            <!-- Error Message -->
+            <div class=\"error-message\" id=\"errorMessage\">
+                <i class=\"fas fa-exclamation-triangle\"></i> Invalid credentials! Please try again.
+            </div>
+            
+            <!-- Form -->
+            <form id=\"loginForm\">
+                <div class=\"form-group\" id=\"usernameGroup\">
+                    <label class=\"form-label\" for=\"username\">
+                        <i class=\"fas fa-user-circle mr-2\"></i>Username
+                    </label>
+                    <div class=\"input-wrapper\">
+                        <input type=\"text\" id=\"username\" class=\"form-input\" placeholder=\"Enter your username\" autocomplete=\"off\">
+                        <i class=\"fas fa-user\"></i>
+                    </div>
+                </div>
+                
+                <div class=\"form-group\" id=\"passwordGroup\">
+                    <label class=\"form-label\" for=\"password\">
+                        <i class=\"fas fa-key mr-2\"></i>Password
+                    </label>
+                    <div class=\"input-wrapper\">
+                        <input type=\"password\" id=\"password\" class=\"form-input\" placeholder=\"Enter your password\">
+                        <i class=\"fas fa-lock\"></i>
+                    </div>
+                </div>
+                
+                <div class=\"form-options\">
+                    <label class=\"remember-me\">
+                        <input type=\"checkbox\" id=\"remember\">
+                        <span>Remember me</span>
+                    </label>
+                </div>
+            </form>
+            
+            <!-- Biometric Login -->
+            <div class=\"biometric-section\">
+                <button class=\"biometric-btn\" id=\"biometricBtn\" title=\"Biometric Authentication\" disabled>
+                    <svg class=\"progress-ring\" width=\"90\" height=\"90\">
+                        <circle class=\"progress-ring-circle\" cx=\"45\" cy=\"45\" r=\"40\"></circle>
+                    </svg>
+                    <i class=\"fas fa-fingerprint text-3xl\"></i>
+                </button>
+                <p class=\"biometric-text\">BIOMETRIC AUTHENTICATION</p>
+                <p class=\"biometric-hint\" id=\"biometricHint\">Enter credentials first</p>
+            </div>
+            
+            <!-- Footer -->
+            <div class=\"login-footer\">
+                <p>Protected by <a href=\"#\">Nexus Security</a> v2.0.4</p>
+                <p style=\"margin-top: 0.5rem;\">© 2024 Nexus Systems. All rights reserved.</p>
+            </div>
+            
+            <!-- Success Overlay -->
+            <div class=\"success-overlay\" id=\"successOverlay\">
+                <div class=\"success-icon\">
+                    <i class=\"fas fa-check\"></i>
+                </div>
+                <p class=\"success-text\">ACCESS GRANTED</p>
+                <p class=\"redirect-text\">Redirecting to dashboard...</p>
+                <div class=\"loading-bar\">
+                    <div class=\"loading-bar-fill\"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Three.js Animated Background (Optimized)
+        const canvas = document.getElementById('bg-canvas');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5)); // Limit pixel ratio for performance
+
+        // Create particles (Reduced count for performance)
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesCount = 1000; // Reduced from 2000
+        const posArray = new Float32Array(particlesCount * 3);
+        const colorsArray = new Float32Array(particlesCount * 3);
+
+        for (let i = 0; i < particlesCount * 3; i += 3) {
+            posArray[i] = (Math.random() - 0.5) * 10;
+            posArray[i + 1] = (Math.random() - 0.5) * 10;
+            posArray[i + 2] = (Math.random() - 0.5) * 10;
+            
+            colorsArray[i] = Math.random() * 0.2;
+            colorsArray[i + 1] = 0.8 + Math.random() * 0.2;
+            colorsArray[i + 2] = 1;
+        }
+
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colorsArray, 3));
+
+        const particlesMaterial = new THREE.PointsMaterial({
+            size: 0.02,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.8,
+            blending: THREE.AdditiveBlending
+        });
+
+        const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particlesMesh);
+
+        // Add geometric lines (Reduced count)
+        const linesGeometry = new THREE.BufferGeometry();
+        const linesCount = 50; // Reduced from 100
+        const linesPositions = new Float32Array(linesCount * 6);
+
+        for (let i = 0; i < linesCount * 6; i += 6) {
+            linesPositions[i] = (Math.random() - 0.5) * 8;
+            linesPositions[i + 1] = (Math.random() - 0.5) * 8;
+            linesPositions[i + 2] = (Math.random() - 0.5) * 8;
+            linesPositions[i + 3] = (Math.random() - 0.5) * 8;
+            linesPositions[i + 4] = (Math.random() - 0.5) * 8;
+            linesPositions[i + 5] = (Math.random() - 0.5) * 8;
+        }
+
+        linesGeometry.setAttribute('position', new THREE.BufferAttribute(linesPositions, 3));
+        const linesMaterial = new THREE.LineBasicMaterial({
+            color: 0x00f5ff,
+            transparent: true,
+            opacity: 0.15
+        });
+        const linesMesh = new THREE.LineSegments(linesGeometry, linesMaterial);
+        scene.add(linesMesh);
+
+        camera.position.z = 3;
+
+        // Mouse interaction
+        let mouseX = 0;
+        let mouseY = 0;
+        let targetX = 0;
+        let targetY = 0;
+
+        document.addEventListener('mousemove', (event) => {
+            mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+            mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+        });
+
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+
+            targetX += (mouseX - targetX) * 0.02;
+            targetY += (mouseY - targetY) * 0.02;
+
+            particlesMesh.rotation.x += 0.0003;
+            particlesMesh.rotation.y += 0.0005;
+            particlesMesh.rotation.x += targetY * 0.01;
+            particlesMesh.rotation.y += targetX * 0.01;
+
+            linesMesh.rotation.x += 0.0005;
+            linesMesh.rotation.y += 0.0003;
+            linesMesh.rotation.x += targetY * 0.005;
+            linesMesh.rotation.y += targetX * 0.005;
+
+            const time = Date.now() * 0.001;
+            particlesMaterial.size = 0.02 + Math.sin(time) * 0.005;
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // Resize handler
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // GSAP Animations
+        gsap.from('.login-card', {
+            duration: 1.2,
+            y: 100,
+            opacity: 0,
+            ease: 'power3.out'
+        });
+
+        gsap.from('.logo-icon', {
+            duration: 1,
+            scale: 0,
+            rotation: -180,
+            delay: 0.3,
+            ease: 'back.out(1.7)'
+        });
+
+        gsap.from('.form-group', {
+            duration: 0.8,
+            x: -30,
+            opacity: 0,
+            stagger: 0.1,
+            delay: 0.5,
+            ease: 'power2.out'
+        });
+
+        // Form Interactions
+        const loginForm = document.getElementById('loginForm');
+        const loginCard = document.getElementById('loginCard');
+        const successOverlay = document.getElementById('successOverlay');
+        const biometricBtn = document.getElementById('biometricBtn');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const errorMessage = document.getElementById('errorMessage');
+        const biometricHint = document.getElementById('biometricHint');
+        const usernameGroup = document.getElementById('usernameGroup');
+        const passwordGroup = document.getElementById('passwordGroup');
+
+        // Test credentials
+        const validUsername = 'admin';
+        const validPassword = 'admin123';
+
+        // Check if credentials are entered
+        function checkCredentials() {
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value.trim();
+            
+            if (username && password) {
+                biometricBtn.disabled = false;
+                biometricHint.textContent = 'Hold for 1 sec to authenticate';
+                biometricHint.style.color = 'rgba(0, 245, 255, 0.5)';
+            } else {
+                biometricBtn.disabled = true;
+                biometricHint.textContent = 'Enter credentials first';
+                biometricHint.style.color = 'rgba(255, 255, 255, 0.3)';
+            }
+        }
+
+        usernameInput.addEventListener('input', checkCredentials);
+        passwordInput.addEventListener('input', checkCredentials);
+
+        // Validate credentials
+        function validateCredentials() {
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value.trim();
+            
+            let isValid = true;
+            
+            if (!username) {
+                usernameGroup.classList.add('invalid');
+                setTimeout(() => usernameGroup.classList.remove('invalid'), 300);
+                isValid = false;
+            }
+            
+            if (!password) {
+                passwordGroup.classList.add('invalid');
+                setTimeout(() => passwordGroup.classList.remove('invalid'), 300);
+                isValid = false;
+            }
+            
+            if (!isValid) return false;
+            
+            // Check if credentials match
+            if (username === validUsername && password === validPassword) {
+                return true;
+            } else {
+                return false;
+            }
+        }
+
+        // Show error with animation
+        function showError() {
+            loginCard.classList.add('error');
+            errorMessage.classList.add('show');
+            
+            setTimeout(() => {
+                loginCard.classList.remove('error');
+            }, 500);
+            
+            setTimeout(() => {
+                errorMessage.classList.remove('show');
+            }, 3000);
+        }
+
+        // Biometric button long press
+        let pressTimer = null;
+        let isPressing = false;
+
+        biometricBtn.addEventListener('mousedown', startPress);
+        biometricBtn.addEventListener('touchstart', startPress);
+        biometricBtn.addEventListener('mouseup', cancelPress);
+        biometricBtn.addEventListener('mouseleave', cancelPress);
+        biometricBtn.addEventListener('touchend', cancelPress);
+        biometricBtn.addEventListener('touchcancel', cancelPress);
+
+        function startPress(e) {
+            if (biometricBtn.disabled) return;
+            
+            e.preventDefault();
+            isPressing = true;
+            biometricBtn.classList.add('pressing', 'scanning');
+            
+            // Start timer for 1 second
+            pressTimer = setTimeout(() => {
+                completeBiometric();
+            }, 1000);
+        }
+
+        function cancelPress() {
+            if (pressTimer) {
+                clearTimeout(pressTimer);
+                pressTimer = null;
+            }
+            
+            if (isPressing) {
+                biometricBtn.classList.remove('pressing', 'scanning');
+                isPressing = false;
+            }
+        }
+
+        function completeBiometric() {
+            biometricBtn.classList.remove('pressing', 'scanning');
+            isPressing = false;
+            
+            // Validate credentials
+            const isValid = validateCredentials();
+            
+            if (isValid) {
+                // Success
+                successOverlay.classList.add('active');
+                
+                // Redirect after animation
+                setTimeout(() => {
+                    alert('Login successful! Redirecting to dashboard...');
+                    successOverlay.classList.remove('active');
+                    loginForm.reset();
+                    checkCredentials();
+                }, 2500);
+            } else {
+                // Error - show rejection animation
+                biometricBtn.classList.add('rejected');
+                showError();
+                
+                setTimeout(() => {
+                    biometricBtn.classList.remove('rejected');
+                }, 500);
+            }
+        }
+
+        // Prevent form submission
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+        });
+
+        // Enter key to focus next field
+        usernameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                passwordInput.focus();
+            }
+        });
+
+        passwordInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (!biometricBtn.disabled) {
+                    biometricBtn.focus();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+"
+Observation: Create successful: /app/nexus-admin-panel-improved.html

@@ -4,7 +4,7 @@ const passportLocalMongoose = require("passport-local-mongoose");
 const userSchema = new mongoose.Schema({
   username: { type: String, unique: true, required: true }, // Passport requires this
   email: { type: String, unique: true, required: true },
-  pass: { type:String },
+  pass: { type: String },
   // Do not define `password` here. `passport-local-mongoose` will
   // add and manage the password fields (hash & salt) for you.
 });
@@ -12,4 +12,4 @@ const userSchema = new mongoose.Schema({
 // userSchema.plugin(passportLocalMongoose); // Adds username/password authentication
 userSchema.plugin(passportLocalMongoose, { usernameField: 'email' });
 
-module.exports = mongoose.model("User", userSchema);
+module.exports = mongoose.models.User || mongoose.model("User", userSchema);
